@@ -1,16 +1,22 @@
 import os
+from email.mime.text import MIMEText
 import smtplib
-import ssl
 
 
 def send_email(message):
-    host = "smtp.gmail.com"
-    port = 465
+    # Email configuration
     username = "pratikshrestha099@gmail.com"
     password = os.getenv("PASSWORD")
     receiver = "pratikshrestha099@gmail.com"
-    context = ssl.create_default_context()
 
-    with smtplib.SMTP_SSL(host, port, context=context) as server:
+    # Create a MIMEText email with UTF-8 encoding
+    msg = MIMEText(message, "plain", "utf-8")
+    msg["Subject"] = "Today's News"
+    msg["From"] = username
+    msg["To"] = receiver
+
+    # Send the email using SMTP
+    with smtplib.SMTP("smtp.gmail.com", 587) as server:
+        server.starttls()  # Start a secure connection
         server.login(username, password)
-        server.sendmail(username, receiver, message)
+        server.sendmail(username, receiver, msg.as_string())
